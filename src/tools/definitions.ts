@@ -1457,6 +1457,284 @@ export const contactsTools: ToolMetadata[] = [
   }
 ];
 
+// Define Sheets Tools
+export const sheetsTools: ToolMetadata[] = [
+  {
+    name: 'create_spreadsheet',
+    category: 'Sheets',
+    description: `Create a new Google Spreadsheet.
+
+    IMPORTANT: Before using this tool:
+    1. Verify account access with list_workspace_accounts
+    2. Confirm account if multiple exist
+    3. Check required scopes include Sheets access
+
+    Parameters:
+    - email: The Google account email
+    - title: Name for the new spreadsheet
+    - sheetNames: Optional array of sheet tab names to create
+
+    Returns:
+    - spreadsheetId: ID of the created spreadsheet
+    - spreadsheetUrl: URL to open the spreadsheet
+
+    Example Flow:
+    1. Check account access
+    2. Create spreadsheet with title
+    3. Optionally add data with write_sheet_values`,
+    aliases: ['new_spreadsheet', 'create_sheet', 'new_sheet'],
+    inputSchema: {
+      type: 'object',
+      properties: {
+        email: {
+          type: 'string',
+          description: 'Email address of the Google account'
+        },
+        title: {
+          type: 'string',
+          description: 'Title for the new spreadsheet'
+        },
+        sheetNames: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Optional array of sheet tab names to create'
+        }
+      },
+      required: ['email', 'title']
+    }
+  },
+  {
+    name: 'get_spreadsheet',
+    category: 'Sheets',
+    description: `Get metadata about a Google Spreadsheet.
+
+    Returns spreadsheet properties, sheet names, and optionally grid data.
+
+    Parameters:
+    - email: The Google account email
+    - spreadsheetId: ID of the spreadsheet
+    - includeGridData: Whether to include cell data (default: false)
+    - ranges: Optional specific ranges to include`,
+    aliases: ['spreadsheet_info', 'sheet_metadata'],
+    inputSchema: {
+      type: 'object',
+      properties: {
+        email: {
+          type: 'string',
+          description: 'Email address of the Google account'
+        },
+        spreadsheetId: {
+          type: 'string',
+          description: 'ID of the spreadsheet'
+        },
+        includeGridData: {
+          type: 'boolean',
+          description: 'Whether to include cell data (default: false)'
+        },
+        ranges: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Optional specific ranges to include'
+        }
+      },
+      required: ['email', 'spreadsheetId']
+    }
+  },
+  {
+    name: 'read_sheet_values',
+    category: 'Sheets',
+    description: `Read values from a Google Sheet range.
+
+    IMPORTANT: Before using this tool:
+    1. Verify account access with list_workspace_accounts
+    2. Confirm spreadsheet exists and is accessible
+
+    Parameters:
+    - email: The Google account email
+    - spreadsheetId: ID of the spreadsheet
+    - range: A1 notation range (e.g., "Sheet1!A1:D10" or "A1:D10")
+    - majorDimension: ROWS or COLUMNS (default: ROWS)
+    - valueRenderOption: FORMATTED_VALUE, UNFORMATTED_VALUE, or FORMULA
+
+    Returns:
+    - 2D array of cell values`,
+    aliases: ['get_sheet_values', 'read_cells', 'get_cells'],
+    inputSchema: {
+      type: 'object',
+      properties: {
+        email: {
+          type: 'string',
+          description: 'Email address of the Google account'
+        },
+        spreadsheetId: {
+          type: 'string',
+          description: 'ID of the spreadsheet'
+        },
+        range: {
+          type: 'string',
+          description: 'A1 notation range (e.g., "Sheet1!A1:D10")'
+        },
+        majorDimension: {
+          type: 'string',
+          enum: ['ROWS', 'COLUMNS'],
+          description: 'Whether to return rows or columns (default: ROWS)'
+        },
+        valueRenderOption: {
+          type: 'string',
+          enum: ['FORMATTED_VALUE', 'UNFORMATTED_VALUE', 'FORMULA'],
+          description: 'How values should be rendered'
+        }
+      },
+      required: ['email', 'spreadsheetId', 'range']
+    }
+  },
+  {
+    name: 'write_sheet_values',
+    category: 'Sheets',
+    description: `Write values to a Google Sheet range.
+
+    IMPORTANT: Before using this tool:
+    1. Verify account access with list_workspace_accounts
+    2. Confirm spreadsheet exists and is accessible
+    3. Ensure you have write permissions
+
+    Parameters:
+    - email: The Google account email
+    - spreadsheetId: ID of the spreadsheet
+    - range: A1 notation range (e.g., "Sheet1!A1")
+    - values: 2D array of values to write
+    - valueInputOption: RAW or USER_ENTERED (default: USER_ENTERED)
+
+    Returns:
+    - updatedCells: Number of cells updated
+    - updatedRows: Number of rows updated
+    - updatedColumns: Number of columns updated`,
+    aliases: ['set_sheet_values', 'write_cells', 'update_cells'],
+    inputSchema: {
+      type: 'object',
+      properties: {
+        email: {
+          type: 'string',
+          description: 'Email address of the Google account'
+        },
+        spreadsheetId: {
+          type: 'string',
+          description: 'ID of the spreadsheet'
+        },
+        range: {
+          type: 'string',
+          description: 'A1 notation range (e.g., "Sheet1!A1")'
+        },
+        values: {
+          type: 'array',
+          items: {
+            type: 'array',
+            items: {}
+          },
+          description: '2D array of values to write'
+        },
+        valueInputOption: {
+          type: 'string',
+          enum: ['RAW', 'USER_ENTERED'],
+          description: 'How input should be interpreted (default: USER_ENTERED)'
+        },
+        majorDimension: {
+          type: 'string',
+          enum: ['ROWS', 'COLUMNS'],
+          description: 'Whether values are rows or columns (default: ROWS)'
+        }
+      },
+      required: ['email', 'spreadsheetId', 'range', 'values']
+    }
+  },
+  {
+    name: 'append_sheet_values',
+    category: 'Sheets',
+    description: `Append values to a Google Sheet.
+
+    Adds new rows after the last row with data in the specified range.
+
+    Parameters:
+    - email: The Google account email
+    - spreadsheetId: ID of the spreadsheet
+    - range: A1 notation range (e.g., "Sheet1!A1")
+    - values: 2D array of values to append
+    - valueInputOption: RAW or USER_ENTERED (default: USER_ENTERED)
+    - insertDataOption: OVERWRITE or INSERT_ROWS (default: INSERT_ROWS)
+
+    Returns:
+    - updatedCells: Number of cells added`,
+    aliases: ['add_sheet_rows', 'append_rows', 'add_rows'],
+    inputSchema: {
+      type: 'object',
+      properties: {
+        email: {
+          type: 'string',
+          description: 'Email address of the Google account'
+        },
+        spreadsheetId: {
+          type: 'string',
+          description: 'ID of the spreadsheet'
+        },
+        range: {
+          type: 'string',
+          description: 'A1 notation range (e.g., "Sheet1!A1")'
+        },
+        values: {
+          type: 'array',
+          items: {
+            type: 'array',
+            items: {}
+          },
+          description: '2D array of values to append'
+        },
+        valueInputOption: {
+          type: 'string',
+          enum: ['RAW', 'USER_ENTERED'],
+          description: 'How input should be interpreted (default: USER_ENTERED)'
+        },
+        insertDataOption: {
+          type: 'string',
+          enum: ['OVERWRITE', 'INSERT_ROWS'],
+          description: 'How to insert data (default: INSERT_ROWS)'
+        }
+      },
+      required: ['email', 'spreadsheetId', 'range', 'values']
+    }
+  },
+  {
+    name: 'clear_sheet_values',
+    category: 'Sheets',
+    description: `Clear values from a Google Sheet range.
+
+    Removes cell values but preserves formatting.
+
+    Parameters:
+    - email: The Google account email
+    - spreadsheetId: ID of the spreadsheet
+    - range: A1 notation range (e.g., "Sheet1!A1:D10")`,
+    aliases: ['delete_sheet_values', 'clear_cells', 'erase_cells'],
+    inputSchema: {
+      type: 'object',
+      properties: {
+        email: {
+          type: 'string',
+          description: 'Email address of the Google account'
+        },
+        spreadsheetId: {
+          type: 'string',
+          description: 'ID of the spreadsheet'
+        },
+        range: {
+          type: 'string',
+          description: 'A1 notation range to clear (e.g., "Sheet1!A1:D10")'
+        }
+      },
+      required: ['email', 'spreadsheetId', 'range']
+    }
+  }
+];
+
 // Export all tools combined
 export const allTools: ToolMetadata[] = [
   ...accountTools,
@@ -1464,5 +1742,6 @@ export const allTools: ToolMetadata[] = [
   ...calendarTools,
   ...labelTools,
   ...driveTools,
-  ...contactsTools
+  ...contactsTools,
+  ...sheetsTools
 ];

@@ -54,6 +54,16 @@ import {
 // Import contact handlers
 import { handleGetContacts } from './contacts-handlers.js';
 
+// Import sheets handlers
+import {
+  handleCreateSpreadsheet,
+  handleGetSpreadsheet,
+  handleReadSheetValues,
+  handleWriteSheetValues,
+  handleAppendSheetValues,
+  handleClearSheetValues
+} from './sheets-handlers.js';
+
 // Import error types
 import { AccountError } from '../modules/accounts/types.js';
 import { GmailError } from '../modules/gmail/types.js';
@@ -285,6 +295,32 @@ export class GSuiteServer {
           case 'get_workspace_contacts':
             assertGetContactsParams(args);
             result = await handleGetContacts(args);
+            break;
+
+          // Sheets Operations
+          case 'create_spreadsheet':
+            assertBaseToolArguments(args);
+            result = await handleCreateSpreadsheet(args as any);
+            break;
+          case 'get_spreadsheet':
+            assertBaseToolArguments(args);
+            result = await handleGetSpreadsheet(args as any);
+            break;
+          case 'read_sheet_values':
+            assertBaseToolArguments(args);
+            result = await handleReadSheetValues(args as any);
+            break;
+          case 'write_sheet_values':
+            assertBaseToolArguments(args);
+            result = await handleWriteSheetValues(args as any);
+            break;
+          case 'append_sheet_values':
+            assertBaseToolArguments(args);
+            result = await handleAppendSheetValues(args as any);
+            break;
+          case 'clear_sheet_values':
+            assertBaseToolArguments(args);
+            result = await handleClearSheetValues(args as any);
             break;
 
           default:

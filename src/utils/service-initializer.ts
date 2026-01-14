@@ -4,9 +4,11 @@ import { initializeGmailModule } from '../modules/gmail/index.js';
 import { initializeCalendarModule } from '../modules/calendar/index.js';
 import { initializeDriveModule } from '../modules/drive/index.js';
 import { initializeContactsModule } from '../modules/contacts/index.js';
+import { initializeSheetsModule } from '../modules/sheets/index.js';
 import { registerGmailScopes } from '../modules/gmail/scopes.js';
 import { registerCalendarScopes } from '../modules/calendar/scopes.js';
 import { registerDriveScopes } from '../modules/drive/scopes.js';
+import { registerSheetsScopes } from '../modules/sheets/scopes.js';
 import { CONTACTS_SCOPES } from '../modules/contacts/scopes.js';
 import { scopeRegistry } from '../modules/tools/scope-registry.js';
 
@@ -24,6 +26,7 @@ export async function initializeAllServices(): Promise<void> {
     registerCalendarScopes();
     registerDriveScopes();
     registerContactsScopes();
+    registerSheetsScopes();
 
     // Initialize account module first as other services depend on it
     logger.info('Initializing account module...');
@@ -35,7 +38,8 @@ export async function initializeAllServices(): Promise<void> {
       initializeDriveModule().then(() => logger.info('Drive module initialized')),
       initializeGmailModule().then(() => logger.info('Gmail module initialized')),
       initializeCalendarModule().then(() => logger.info('Calendar module initialized')),
-      initializeContactsModule().then(() => logger.info('Contacts module initialized'))
+      initializeContactsModule().then(() => logger.info('Contacts module initialized')),
+      initializeSheetsModule().then(() => logger.info('Sheets module initialized'))
     ]);
 
     logger.info('All services initialized successfully');
